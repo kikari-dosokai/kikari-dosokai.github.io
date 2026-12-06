@@ -123,6 +123,7 @@ h1,h2,h3,.chalk{font-family:"Klee One","Zen Kaku Gothic New",serif}
 .names{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .tag{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:8px;background:var(--bg);border-left:4px solid var(--board);font-weight:500;font-size:17px}
 .tag em{font-style:normal;font-size:13px;font-weight:400;color:var(--sub);white-space:nowrap}
+.tag.hit{background:light-dark(#fff6cf,#3a3a1f)}
 .tag mark{background:var(--yellow);color:#1d2420;border-radius:2px}
 .empty{color:var(--sub);font-size:15px;padding:10px 2px;margin:0}
 .foot-cta{text-align:center;padding-top:0}
@@ -151,7 +152,7 @@ h1,h2,h3,.chalk{font-family:"Klee One","Zen Kaku Gothic New",serif}
   <div class="wrap">
     <div class="tools">
       <h2>参加予定のみんな</h2>
-      <label class="search"><span style="position:absolute;left:-9999px">名前で探す</span><input id="q" type="search" placeholder="名前で探す" autocomplete="off"></label>
+      <label class="search"><span style="position:absolute;left:-9999px">名前で探す</span><input id="q" type="search" placeholder="名前で探す（ひらがなもOK）" autocomplete="off"></label>
     </div>
     <div class="classes" id="classes"></div>
   </div>
@@ -160,16 +161,13 @@ h1,h2,h3,.chalk{font-family:"Klee One","Zen Kaku Gothic New",serif}
 </div>
 
 <style>footer{padding:20px max(5vw,16px) 36px;color:var(--sub);font-size:13px;text-align:center;border-top:1px solid var(--line)}</style>
-<footer>平成28年度卒 木刈中学校 同窓会幹事 ／ 参加者は2026年12月6日時点の内容です</footer>
+<footer>平成28年度卒 木刈中学校 同窓会幹事 ／ 参加者は<span id="updated">2026年12月6日</span>時点の内容です</footer>
 
+<script src="data.js"></script>
 <script>
 {
-const classes=[
-  {name:"1組",total:34,res:{出席:0,欠席:0,未定:0},attend:[]},
-  {name:"2組",total:34,res:{出席:4,欠席:1,未定:4},attend:[["渡辺 みなみ",""],["平野 和楓","遅れて参加"],["伊原 虎太郎","遅れて参加"],["越道 亮太",""]]},
-  {name:"3組",total:34,res:{出席:2,欠席:0,未定:2},attend:[["清水 一輝",""],["阿部 蓮太郎",""]]},
-  {name:"4組",total:36,res:{出席:3,欠席:3,未定:4},attend:[["植田 陽志乃",""],["島田 大地",""],["近藤 彩季",""]]}
-];
+const D=window.REUNION||{updated:"",classes:[]};
+const classes=D.classes;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const sum=k=>classes.reduce((a,c)=>a+c.res[k],0);
 const total=classes.reduce((a,c)=>a+c.total,0);
@@ -177,7 +175,8 @@ const parts=[["出席",sum("出席"),"#f5d65a"],["未定",sum("未定"),"#f4f1e6
 parts.push(["未回答",total-parts.reduce((a,p)=>a+p[1],0),"rgba(244,241,230,.12)"]);
 document.getElementById("attendCount").innerHTML=parts[0][1]+"<small>人</small>";
 document.getElementById("totalCount").textContent=total;
-document.getElementById("meter").innerHTML=parts.map(p=>`<span style="width:${p[1]/total*100}%;background:${p[2]}" title="${p[0]} ${p[1]}人"></span>`).join("");
+document.getElementById("updated").textContent=D.updated;
+document.getElementById("meter").innerHTML=parts.map(p=>`<span style="width:${total?p[1]/total*100:0}%;background:${p[2]}" title="${p[0]} ${p[1]}人"></span>`).join("");
 document.getElementById("legend").innerHTML=parts.map(p=>`<li><i style="background:${p[2]};${p[0]==="未回答"?"border:1px solid rgba(244,241,230,.5)":""}"></i>${p[0]} ${p[1]}人</li>`).join("");
 
 /* カウントダウン（日本時間 2027/1/9 18:30） */
@@ -189,16 +188,18 @@ const tick=()=>{const ms=ev-new Date();
   cdEl.innerHTML=d>0?`開催まであと<strong>${d}</strong>日`:"いよいよ今日です！"};
 tick();setInterval(tick,6e4);
 
+/* 検索：漢字・ひらがな・カタカナ・ローマ字以外の空白は無視。カタカナはひらがなに揃える */
 const box=document.getElementById("classes");
-const norm=s=>s.replace(/\s/g,"");
-const hl=(raw,nq)=>{const idx=norm(raw).indexOf(nq);let out="",pos=0;
+const norm=s=>String(s).normalize("NFKC").replace(/\s/g,"").replace(/[\u30a1-\u30f6]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60)).toLowerCase();
+const hl=(raw,nq)=>{const idx=norm(raw).indexOf(nq);if(idx<0)return esc(raw);let out="",pos=0;
   for(const ch of raw){if(/\s/.test(ch)){out+=esc(ch);continue}
     out+=(pos>=idx&&pos<idx+nq.length)?`<mark>${esc(ch)}</mark>`:esc(ch);pos++}
   return out.replace(/<\/mark><mark>/g,"")};
 const render=q=>{const nq=norm(q);
   box.innerHTML=classes.map(c=>{
-    const list=c.attend.filter(a=>!nq||norm(a[0]).includes(nq));
-    const items=list.map(a=>`<li class="tag"><span>${nq?hl(a[0],nq):esc(a[0])}</span>${a[1]?`<em>${esc(a[1])}</em>`:""}</li>`).join("");
+    const list=c.attend.filter(a=>!nq||norm(a[0]).includes(nq)||norm(a[1]).includes(nq));
+    const items=list.map(a=>{const byKana=nq&&!norm(a[0]).includes(nq);
+      return `<li class="tag${byKana?" hit":""}"><span>${nq&&!byKana?hl(a[0],nq):esc(a[0])}</span>${a[2]?`<em>${esc(a[2])}</em>`:""}</li>`}).join("");
     const empty=nq?"該当する人はいません":"まだ参加予定の人はいません。最初の一人になりませんか？";
     return `<section class="cls"><h3>${esc(c.name)}<span>${c.res.出席}人 / ${c.total}人</span></h3>
       <div class="mini"><span style="width:${c.res.出席/c.total*100}%"></span></div>
