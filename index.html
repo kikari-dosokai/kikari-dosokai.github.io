@@ -113,6 +113,10 @@ h1,h2,h3,.chalk{font-family:"Klee One","Zen Kaku Gothic New",serif}
 .contacts b{font-weight:700;font-size:16px}
 .contacts span{color:var(--sub);font-size:14px}
 .contacts i{margin-left:auto;font-style:normal;color:var(--sky)}
+.contacts .person{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:52px;padding:8px 10px 8px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.person .links{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px}
+.contacts .person a{min-height:40px;padding:6px 14px;border-radius:999px;font-size:14px;font-weight:500;gap:6px;background:var(--bg)}
+.contacts .person a i{margin-left:0}
 .reveal .num::after{content:"";display:inline-block;width:0;height:2px;margin-left:10px;vertical-align:middle;background:currentColor;transition:width .8s .3s cubic-bezier(.2,.8,.2,1)}
 .reveal.on .num::after{width:40px}
 .rsvp .wrap{gap:clamp(48px,8vw,72px) 40px}
@@ -123,10 +127,10 @@ footer{opacity:0;transition:opacity 1.2s}footer.on{opacity:1}
 </style>
 <section class="rsvp band" id="rsvp">
   <div class="wrap">
-    <div class="reveal"><p class="num">出欠について</p><h2>幹事まで気軽に連絡を</h2><p>出席・欠席・まだ未定、どれでも大丈夫です。返事をもらえると準備がとても助かります。InstagramのDMで気軽にどうぞ。</p>
+    <div class="reveal"><p class="num">出欠について</p><h2>幹事まで気軽に連絡を</h2><p>出席・欠席・まだ未定、どれでも大丈夫です。返事をもらえると準備がとても助かります。InstagramやLINEで気軽にどうぞ。</p>
       <ul class="contacts">
-        <li><a href="https://www.instagram.com/kazukun_03/" target="_blank" rel="noopener"><b>清水 一輝</b><span>@kazukun_03</span><i aria-hidden="true">↗</i></a></li>
-        <li><a href="https://www.instagram.com/jedi__ll/" target="_blank" rel="noopener"><b>越道 亮太</b><span>@jedi__ll</span><i aria-hidden="true">↗</i></a></li>
+        <li class="person"><b>清水 一輝</b><span class="links"><a href="https://www.instagram.com/kazukun_03/" target="_blank" rel="noopener">Instagram <i aria-hidden="true">↗</i></a><a href="https://line.me/ti/p/Xm6jCO1pFu" target="_blank" rel="noopener">LINE <i aria-hidden="true">↗</i></a></span></li>
+        <li class="person"><b>越道 亮太</b><span class="links"><a href="https://www.instagram.com/jedi__ll/" target="_blank" rel="noopener">Instagram <i aria-hidden="true">↗</i></a></span></li>
       </ul></div>
     <div class="reveal"><p class="num">参加者ページ</p><h2>誰が来るか見られます</h2><p>「出席」と答えてくれた人の名前を組ごとに載せています。欠席・未定の人の名前は載せません。</p></div>
     <div class="reveal"><p class="num">お店・会場</p><h2>会場はバルデペロ</h2><p>アルカサールの中にあるバル（居酒屋）です。<br>〒270-1350 千葉県印西市中央北1丁目4−13</p>
