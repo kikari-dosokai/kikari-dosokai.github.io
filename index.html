@@ -393,7 +393,7 @@ const drawNotes=()=>{if(!msgs)return;
   mnum.textContent=msgs.length?`${msgs.length}件`:"";
   if(!msgs.length){notesEl.innerHTML='<p class="empty">まだ書き込みはありません。最初のひとことをどうぞ！</p>';return}
   notesEl.innerHTML=msgs.map((m,i)=>{const h=hashN(m.name+m.msg+m.t);
-    return `<figure class="note-c ${COLORS[h%4]}" style="--r:${((h>>3)%7-3)*.5}deg;--d:${Math.min(i,12)*.06}s"><blockquote>${esc(m.msg)}</blockquote><figcaption><b>${esc(m.name)}${m.cls?`（${esc(m.cls)}）`:""}</b><span>${fmtD(m.t)}</span></figcaption></figure>`}).join("")};
+    return `<figure class="note-c ${COLORS[h%4]}" style="--r:${((h>>3)%7-3)*.5}deg;--d:${Math.min(i,12)*.06}s"><blockquote>${esc(m.msg)}</blockquote><figcaption><b>${esc(m.name)}${m.cls?`（${esc(m.cls)}）`:""}</b></figcaption></figure>`}).join("")};
 const loadMsgs=async()=>{
   if(!HITOKOTO_URL){notesEl.innerHTML='<p class="empty">準備中です。もうすぐ書き込めるようになります。</p>';return}
   try{const r=await fetch(HITOKOTO_URL+"?t="+Date.now());const j=await r.json();msgs=j.list||[];drawNotes()}
