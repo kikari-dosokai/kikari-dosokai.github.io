@@ -128,6 +128,7 @@ h1,h2,h3,.chalk{font-family:"Klee One","Zen Kaku Gothic New",serif}
       <div class="acts rise" style="--i:5">
         <a class="btn pri" href="#members">参加者を見る →</a>
         <a class="btn sec" href="#rsvp">出欠の伝え方</a>
+        <a class="btn sec" href="#messages">ひとことを書く ✎</a>
       </div>
     </div>
   </div>
@@ -174,6 +175,7 @@ footer{opacity:0;transition:opacity 1.2s}footer.on{opacity:1}
       </ul></div>
     <div class="reveal"><p class="num">参加者ページ</p><h2>誰が来るか見られます</h2><p>「出席」と答えてくれた人の名前を組ごとに載せています。欠席・未定の人の名前は載せません。</p></div>
     <div class="reveal"><p class="num">お店・会場</p><h2>決まったらここで更新</h2><p>場所は千葉ニュータウン周辺の予定です。お店が決まり次第、このページの「場所」を書き換えてお知らせします。</p></div>
+    <div class="reveal"><p class="num">ひとこと</p><h2>みんなへ一言どうぞ</h2><p>近況や当日楽しみなこと、来られない人からのメッセージなど、書きたい人だけ自由に。書くとすぐにページに載ります。</p><p style="margin-top:14px"><a class="btn ghost" href="#messages">ひとことページへ →</a></p></div>
   </div>
 </section>
 </div>
@@ -252,7 +254,69 @@ footer{opacity:0;transition:opacity 1.2s}footer.on{opacity:1}
     <div class="classes" id="classes"></div>
   </div>
 </main>
-<section class="band foot-cta"><a class="btn ghost" href="#">← お知らせに戻る</a></section>
+<section class="band foot-cta"><a class="btn ghost" href="#">← お知らせに戻る</a> <a class="btn ghost" href="#messages">ひとことを見る ✎</a></section>
+</div>
+
+<!-- ===== ひとことページ ===== -->
+<style>
+.msgwrap{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+@media(max-width:760px){.msgwrap{grid-template-columns:1fr}}
+.mform{position:sticky;top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:14px}
+@media(max-width:760px){.mform{position:static}}
+.mform h2{margin:0;font-size:24px}
+.mform p.note{margin:-6px 0 0;font-size:14px;color:var(--sub)}
+.fld{display:grid;gap:6px;font-size:15px;font-weight:700}
+.fld small{font-weight:400;color:var(--sub)}
+.fld input,.fld select,.fld textarea{width:100%;font:inherit;font-size:16px;font-weight:400;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.fld textarea{min-height:110px;resize:vertical;line-height:1.6}
+.fld input:focus-visible,.fld select:focus-visible,.fld textarea:focus-visible{outline:3px solid var(--yellow);outline-offset:1px}
+.cnt{justify-self:end;font-size:13px;font-weight:400;color:var(--sub)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.mform .btn{background:var(--board);color:#fff;width:100%}
+.mform .btn[disabled]{opacity:.6;cursor:wait;transform:none}
+.mstat{margin:0;min-height:1.4em;font-size:14px;color:var(--sub)}
+.mstat.err{color:light-dark(#b3261e,#ff8a80)}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:22px 18px;align-items:start}
+.note-c{position:relative;margin:0;padding:22px 18px 14px;border-radius:3px;color:#2a2a22;box-shadow:0 10px 22px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.08);transform:rotate(var(--r));animation:stick .55s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:var(--d);transition:transform .2s}
+.note-c:hover{transform:rotate(0) translateY(-3px)}
+.note-c::before{content:"";position:absolute;top:-9px;left:50%;width:64px;height:20px;transform:translateX(-50%) rotate(-3deg);background:rgba(255,255,255,.55);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.note-c.y{background:#fff1a8}.note-c.p{background:#ffd6d1}.note-c.b{background:#d4e8ff}.note-c.g{background:#d8f0d2}
+.note-c blockquote{margin:0;font-family:"Klee One",serif;font-size:17px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.note-c figcaption{margin-top:12px;display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#5b5a4c}
+.note-c figcaption b{font-size:14px;color:#2a2a22}
+@keyframes stick{from{opacity:0;transform:translateY(-24px) rotate(calc(var(--r) * -3)) scale(1.06)}to{opacity:1;transform:rotate(var(--r))}}
+.mlist-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 18px}
+.mlist-h h2{margin:0;font-size:clamp(24px,3vw,30px)}
+.mlist-h span{color:var(--sub);font-size:14px}
+</style>
+<div class="view" id="v-msg" hidden>
+<header class="board band">
+  <div class="wrap">
+    <a class="back" href="#">← お知らせに戻る</a>
+    <p class="kicker chalk"><span class="emb" aria-hidden="true" style="margin-right:8px"></span>平成29年卒 木刈中学校 同窓会</p>
+    <h1>みんなのひとこと</h1>
+    <p class="lead">書きたい人だけ、気軽にどうぞ。近況、当日楽しみなこと、来られない人からのメッセージも大歓迎です。</p>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap msgwrap">
+    <form class="mform" id="mform" novalidate>
+      <h2>ひとことを書く</h2>
+      <p class="note">送るとすぐにこのページに載ります（誰でも見られます）。</p>
+      <label class="fld">名前<small>ニックネームでもOK</small><input name="name" maxlength="20" required autocomplete="nickname"></label>
+      <label class="fld">組<small>任意</small><select name="cls"><option value="">選ばない</option><option>1組</option><option>2組</option><option>3組</option><option>4組</option></select></label>
+      <label class="fld">ひとこと<textarea name="msg" maxlength="140" required placeholder="例）久しぶりにみんなに会えるの楽しみ！"></textarea><span class="cnt" id="mcnt">0 / 140</span></label>
+      <label class="hp" aria-hidden="true">website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <button class="btn" type="submit" id="msend">貼り出す ✎</button>
+      <p class="mstat" id="mstat" role="status"></p>
+    </form>
+    <section>
+      <div class="mlist-h"><h2>寄せ書きボード</h2><span id="mnum"></span></div>
+      <div class="notes" id="notes"><p class="empty">読み込み中…</p></div>
+    </section>
+  </div>
+</main>
+<section class="band foot-cta"><a class="btn ghost" href="#">← お知らせに戻る</a> <a class="btn ghost" href="#members">参加者を見る →</a></section>
 </div>
 
 <style>.foot-emb{display:block;width:34px;margin:0 auto 10px;opacity:.55}
@@ -317,15 +381,51 @@ const render=q=>{const nq=norm(q);
 render("");
 document.getElementById("q").addEventListener("input",e=>render(e.target.value.trim()));
 
-/* 画面切り替え：#members で参加者ページ、それ以外はお知らせ */
-const vTop=document.getElementById("v-top"),vMem=document.getElementById("v-members");
+
+/* ===== ひとこと：Googleスプレッドシート（Apps Script）と連携 ===== */
+const HITOKOTO_URL="https://script.google.com/macros/s/AKfycbx9QVhgUs54c-8S6OpgJNos8z3uVFIfpd_h2B7osxOIJ1Xq6uguT6bw9had6lq_OAqPEw/exec";
+const notesEl=document.getElementById("notes"),mnum=document.getElementById("mnum"),mform=document.getElementById("mform"),mstat=document.getElementById("mstat");
+const COLORS=["y","p","b","g"];
+const hashN=s=>{let h=0;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h};
+const fmtD=t=>{if(!t)return"";const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
+let msgs=null;
+const drawNotes=()=>{if(!msgs)return;
+  mnum.textContent=msgs.length?`${msgs.length}件`:"";
+  if(!msgs.length){notesEl.innerHTML='<p class="empty">まだ書き込みはありません。最初のひとことをどうぞ！</p>';return}
+  notesEl.innerHTML=msgs.map((m,i)=>{const h=hashN(m.name+m.msg+m.t);
+    return `<figure class="note-c ${COLORS[h%4]}" style="--r:${((h>>3)%7-3)*.5}deg;--d:${Math.min(i,12)*.06}s"><blockquote>${esc(m.msg)}</blockquote><figcaption><b>${esc(m.name)}${m.cls?`（${esc(m.cls)}）`:""}</b><span>${fmtD(m.t)}</span></figcaption></figure>`}).join("")};
+const loadMsgs=async()=>{
+  if(!HITOKOTO_URL){notesEl.innerHTML='<p class="empty">準備中です。もうすぐ書き込めるようになります。</p>';return}
+  try{const r=await fetch(HITOKOTO_URL+"?t="+Date.now());const j=await r.json();msgs=j.list||[];drawNotes()}
+  catch(e){if(!msgs)notesEl.innerHTML='<p class="empty">読み込めませんでした。少し時間をおいて開き直してください。</p>'}};
+const mta=mform.elements.msg,mcnt=document.getElementById("mcnt");
+mta.addEventListener("input",()=>{mcnt.textContent=`${mta.value.length} / 140`});
+mform.addEventListener("submit",async e=>{e.preventDefault();
+  const d={name:mform.elements.name.value.trim(),cls:mform.elements.cls.value,msg:mta.value.trim(),website:mform.elements.website.value};
+  mstat.className="mstat";
+  if(!d.name||!d.msg){mstat.className="mstat err";mstat.textContent="名前とひとことを入れてください。";return}
+  if(!HITOKOTO_URL){mstat.className="mstat err";mstat.textContent="まだ準備中です。";return}
+  const b=document.getElementById("msend");b.disabled=true;mstat.textContent="貼り出しています…";
+  let ok=false;
+  try{const r=await fetch(HITOKOTO_URL,{method:"POST",body:JSON.stringify(d)});const j=await r.json();ok=j.ok;if(!ok)throw new Error(j.error)}
+  catch(err){try{await fetch(HITOKOTO_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(d)});ok=true}catch(e2){}}
+  b.disabled=false;
+  if(ok){msgs=[{t:Date.now(),name:d.name,cls:d.cls,msg:d.msg},...(msgs||[])];drawNotes();
+    mta.value="";mcnt.textContent="0 / 140";mstat.textContent="貼り出しました！ありがとう。";
+    notesEl.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(loadMsgs,2500)}
+  else{mstat.className="mstat err";mstat.textContent="送信できませんでした。通信状況を確かめて、もう一度お試しください。"}});
+
+/* 画面切り替え：#members で参加者ページ、#messages でひとこと、それ以外はお知らせ */
+const vTop=document.getElementById("v-top"),vMem=document.getElementById("v-members"),vMsg=document.getElementById("v-msg");
 const meterEl=document.getElementById("meter");
 const playMembers=()=>{render(document.getElementById("q").value.trim());
   meterEl.querySelectorAll("span").forEach(sp=>sp.style.width="0");
   requestAnimationFrame(()=>requestAnimationFrame(()=>meterEl.querySelectorAll("span").forEach(sp=>sp.style.width=sp.style.getPropertyValue("--w"))));
   countUp(attendEl,parts[0][1],1300,"<small>人</small>")};
 const route=()=>{const h=location.hash;
+  vMsg.hidden=h!=="#messages";
   if(h==="#members"){vTop.hidden=true;vMem.hidden=false;window.scrollTo(0,0);playMembers()}
+  else if(h==="#messages"){vTop.hidden=true;vMem.hidden=true;window.scrollTo(0,0);loadMsgs()}
   else{vMem.hidden=true;vTop.hidden=false;
     if(h==="#rsvp"){document.getElementById("rsvp").scrollIntoView()}else if(!h||h==="#"){window.scrollTo(0,0)}}};
 addEventListener("hashchange",route);route();
