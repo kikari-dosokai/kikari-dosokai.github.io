@@ -121,7 +121,7 @@ h1,h2,h3,.chalk{font-family:"Klee One","Zen Kaku Gothic New",serif}
       <h1 class="rise" style="--i:1">同窓会開催の<br>お知らせ</h1>
       <p class="msg rise" style="--i:2">皆に出会えたことも何かのご縁。<br>これからも定期的に集まれたら嬉しいです。<br>久しぶりに、あの頃の話をしませんか。</p>
       <dl class="when rise" style="--i:3">
-        <div><dt>日時</dt><dd>2027年9月20日（月・祝）18:30〜</dd></div>
+        <div><dt>日時</dt><dd>2027年9月19日（日）18:30〜</dd></div>
         <div><dt>場所</dt><dd>千葉ニュータウン周辺<small>お店が決まり次第、このページで更新します</small></dd></div>
       </dl>
       <p class="cd rise" style="--i:4" id="cd"></p>
@@ -232,7 +232,7 @@ footer{opacity:0;transition:opacity 1.2s}footer.on{opacity:1}
       <div>
         <p class="kicker chalk"><span class="emb" aria-hidden="true" style="margin-right:8px"></span>平成29年卒 木刈中学校 同窓会</p>
         <h1>参加者一覧</h1>
-        <p class="lead">いま参加が決まっているみんなの名前です。2027年9月20日（月・祝）18:30〜、千葉ニュータウン周辺で待ってます（お店は決まり次第お知らせします）。</p>
+        <p class="lead">いま参加が決まっているみんなの名前です。2027年9月19日（日）18:30〜、千葉ニュータウン周辺で待ってます（お店は決まり次第お知らせします）。</p>
       </div>
       <div class="count chalk">
         <div class="big" id="attendCount">0<small>人</small></div>
@@ -278,8 +278,8 @@ document.getElementById("updated").textContent=D.updated;
 document.getElementById("meter").innerHTML=parts.map(p=>`<span style="--w:${total?p[1]/total*100:0}%;background:${p[2]}" title="${p[0]} ${p[1]}人"></span>`).join("");
 document.getElementById("legend").innerHTML=parts.map(p=>`<li><i style="background:${p[2]};${p[0]==="未回答"?"border:1px solid rgba(244,241,230,.5)":""}"></i>${p[0]} ${p[1]}人</li>`).join("");
 
-/* カウントダウン（日本時間 2027/9/20 18:30） */
-const ev=new Date("2027-09-20T18:30:00+09:00");
+/* カウントダウン（日本時間 2027/9/19 18:30） */
+const ev=new Date("2027-09-19T18:30:00+09:00");
 const cdEl=document.getElementById("cd");
 const tick=()=>{const ms=ev-new Date();
   if(ms<=0){cdEl.textContent="同窓会の日です！";return}
